@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DuoChat OBS</title>
+  <link rel="stylesheet" href="/setup.css">
+  <script type="module" src="/setup.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap header-row">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i></span>DuoChat <span>OBS</span></div>
+      <span class="local"><i></i>Local setup</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Live chat overlay</h1>
+    <p class="intro">Show Twitch and YouTube chat together in your OBS scene.</p>
+    <div id="notice" role="status" hidden></div>
+    <div class="layout">
+      <div class="settings">
+        <section class="panel" aria-labelledby="accounts-title">
+          <h2 id="accounts-title">Connect accounts</h2>
+          <div class="platform">
+            <div class="platform-row">
+              <span class="platform-icon twitch" aria-hidden="true">T</span>
+              <div class="platform-info"><h3>Twitch</h3><p id="twitch-status" class="status">Loading…</p></div>
+              <button type="button" id="twitch-connect" disabled>Connect</button>
+              <button type="button" id="twitch-disconnect" class="quiet" hidden>Disconnect</button>
+            </div>
+            <details id="twitch-setup">
+              <summary>App registration</summary>
+              <form id="twitch-form">
+                <p>Register a <strong>Public</strong> app in the <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener">Twitch Developer Console</a>. Use this OAuth redirect URL:</p>
+                <code id="twitch-redirect"></code>
+                <label for="twitch-client">Twitch client ID</label>
+                <input id="twitch-client" required maxlength="256" spellcheck="false" autocomplete="off">
+                <button class="quiet">Save Twitch setup</button>
+              </form>
+            </details>
+          </div>
+          <div class="platform">
+            <div class="platform-row">
+              <span class="platform-icon youtube" aria-hidden="true"><i></i></span>
+              <div class="platform-info"><h3>YouTube</h3><p id="youtube-status" class="status">Loading…</p></div>
+              <button type="button" id="youtube-connect" disabled>Connect</button>
+              <button type="button" id="youtube-disconnect" class="quiet" hidden>Disconnect</button>
+            </div>
+            <details id="youtube-setup">
+              <summary>App registration and stream</summary>
+              <form id="youtube-form">
+                <p>Enable <strong>YouTube Data API v3</strong> in <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>. Set up consent, add yourself as a test user if needed, and download a <strong>Desktop app</strong> OAuth client JSON from <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients</a>.</p>
+                <label for="youtube-json">Google Desktop OAuth JSON</label>
+                <input type="file" id="youtube-json" accept=".json,application/json">
+                <label for="youtube-video">Live video URL <span class="optional">Optional</span></label>
+                <input id="youtube-video" maxlength="500" placeholder="Find my live broadcast automatically" spellcheck="false" autocomplete="off">
+                <button class="quiet">Save YouTube setup</button>
+              </form>
+            </details>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="filter-title">
+          <h2 id="filter-title">Name filter <span class="tag">Always on</span></h2>
+          <p class="description">Messages from names that match the built-in list are hidden from the overlay.</p>
+          <form id="filter-form">
+            <label for="terms">Additional blocked terms <span class="optional">One per line</span></label>
+            <textarea id="terms" rows="3" maxlength="8100" spellcheck="false" placeholder="Add words or handles to block"></textarea>
+            <label class="check"><input type="checkbox" id="hide-names"> Hide all YouTube display names</label>
+            <button class="quiet">Save filter</button>
+          </form>
+        </section>
+      </div>
+      <aside class="panel source" aria-labelledby="source-title">
+        <h2 id="source-title">Add to OBS</h2>
+        <ol>
+          <li>In <strong>Sources</strong>, add a <strong>Browser</strong> source.</li>
+          <li>Paste the overlay URL. Start with <strong>460 × 600</strong> for Width and Height.</li>
+          <li>Drag the source in the scene and resize it with the corner handles.</li>
+        </ol>
+        <label for="overlay-url">Overlay URL</label>
+        <div class="copy-row">
+          <input id="overlay-url" readonly aria-label="Overlay URL">
+          <button id="copy" type="button" disabled>Copy</button>
+        </div>
+        <div class="preview-title">Sample preview <a id="demo-link" href="/overlay?demo=1" target="_blank" rel="noopener">Open sample ↗</a></div>
+        <iframe src="/overlay?demo=1" title="Sample Twitch and YouTube overlay"></iframe>
+        <p class="description keep-open">Keep the DuoChat launcher running while you stream.</p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
