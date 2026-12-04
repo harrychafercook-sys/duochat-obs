@@ -4,6 +4,8 @@ DuoChat combines Twitch and YouTube live chat in one transparent OBS Browser Sou
 
 [Give the setup to an AI agent](AGENTS.md) · [Download for Windows x64](https://github.com/harrychafercook-sys/duochat-obs/releases/latest)
 
+![DuoChat OBS overlay with sample Twitch and YouTube messages on a Starting Soon scene](docs/duochat-obs-preview.png)
+
 ## Run on Windows
 
 1. Extract `DuoChat-OBS-Windows-x64.zip`.
