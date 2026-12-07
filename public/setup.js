@@ -1,7 +1,15 @@
 const $ = id => document.getElementById(id);
+if (new URLSearchParams(location.search).get('view') === 'appearance') {
+  document.documentElement.classList.add('appearance-dock');
+}
 const notice = $('notice');
+const transparency = $('card-transparency');
 let csrf;
 let noticeTimer;
+
+function showTransparency() {
+  $('card-transparency-value').value = transparency.value + '%';
+}
 
 function announce(message, error = false) {
   clearTimeout(noticeTimer);
@@ -31,6 +39,10 @@ async function refresh(first = false) {
   $('twitch-redirect').textContent = data.twitchRedirect;
   $('copy').disabled = false;
   if (first) {
+    $('font-size').value = data.appearance.fontSize;
+    transparency.value = data.appearance.transparency;
+    transparency.disabled = false;
+    showTransparency();
     $('twitch-client').value = data.twitch.clientId;
     $('youtube-video').value = data.youtube.video;
     $('terms').value = data.filter.terms.join('\n');
@@ -109,6 +121,19 @@ $('youtube-form').onsubmit = event => {
     announce('YouTube setup saved.');
   });
 };
+
+$('appearance-form').onsubmit = event => {
+  event.preventDefault();
+  void act(async () => {
+    await post('appearance', { fontSize: $('font-size').valueAsNumber });
+    announce('Chat font size updated.');
+  });
+};
+
+transparency.oninput = showTransparency;
+transparency.onchange = () => act(async () => {
+  await post('appearance', { transparency: transparency.valueAsNumber });
+});
 
 $('filter-form').onsubmit = event => {
   event.preventDefault();

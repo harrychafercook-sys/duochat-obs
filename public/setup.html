@@ -24,7 +24,7 @@
           <h2 id="accounts-title">Connect accounts</h2>
           <div class="platform">
             <div class="platform-row">
-              <span class="platform-icon twitch" aria-hidden="true">T</span>
+              <a class="platform-icon twitch" href="https://www.twitch.tv/" target="_blank" rel="noopener noreferrer"><img src="/brands/twitch-glitch.svg" alt="Twitch"></a>
               <div class="platform-info"><h3>Twitch</h3><p id="twitch-status" class="status">Loading…</p></div>
               <button type="button" id="twitch-connect" disabled>Connect</button>
               <button type="button" id="twitch-disconnect" class="quiet" hidden>Disconnect</button>
@@ -42,7 +42,7 @@
           </div>
           <div class="platform">
             <div class="platform-row">
-              <span class="platform-icon youtube" aria-hidden="true"><i></i></span>
+              <a class="platform-icon youtube" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="/brands/youtube-icon.png" alt="YouTube"></a>
               <div class="platform-info"><h3>YouTube</h3><p id="youtube-status" class="status">Loading…</p></div>
               <button type="button" id="youtube-connect" disabled>Connect</button>
               <button type="button" id="youtube-disconnect" class="quiet" hidden>Disconnect</button>
@@ -76,13 +76,27 @@
         <ol>
           <li>In <strong>Sources</strong>, add a <strong>Browser</strong> source.</li>
           <li>Paste the overlay URL. Start with <strong>460 × 600</strong> for Width and Height.</li>
-          <li>Drag the source in the scene and resize it with the corner handles.</li>
+          <li>Change <strong>Width</strong> and <strong>Height</strong> in OBS source Properties to reflow the chat. Drag the source in the scene to position it.</li>
         </ol>
         <label for="overlay-url">Overlay URL</label>
         <div class="copy-row">
           <input id="overlay-url" readonly aria-label="Overlay URL">
           <button id="copy" type="button" disabled>Copy</button>
         </div>
+        <form id="appearance-form">
+          <label for="font-size">Chat font size <span class="optional">Pixels</span></label>
+          <div class="copy-row appearance-row">
+            <input id="font-size" type="number" min="10" max="48" step="1" value="16" required>
+            <button type="submit" class="quiet">Apply font size</button>
+          </div>
+          <div class="slider-label">
+            <label for="card-transparency">Card transparency</label>
+            <output id="card-transparency-value" for="card-transparency">12%</output>
+          </div>
+          <input id="card-transparency" type="range" min="0" max="100" value="12" aria-describedby="transparency-scale" disabled>
+          <div id="transparency-scale" class="slider-scale"><span>Opaque</span><span>Clear</span></div>
+        </form>
+        <p class="description dock-help">In OBS, open the DuoChat Browser Source's <strong>Properties</strong> to change Width and Height independently.</p>
         <div class="preview-title">Sample preview <a id="demo-link" href="/overlay?demo=1" target="_blank" rel="noopener">Open sample ↗</a></div>
         <iframe src="/overlay?demo=1" title="Sample Twitch and YouTube overlay"></iframe>
         <p class="description keep-open">Keep the DuoChat launcher running while you stream.</p>

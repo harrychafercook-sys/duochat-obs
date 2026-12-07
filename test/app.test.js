@@ -140,16 +140,25 @@ test('OAuth, combined chat, filtering, moderation and disconnect work through th
     assert.equal(JSON.stringify(await settings()).includes('private'), false);
     assert.equal((await local('/overlay')).status, 200);
     assert.equal((await local('/overlay?demo=1')).status, 200);
+    for (const [file, type] of [['twitch-glitch.svg', 'image/svg+xml'], ['youtube-icon.png', 'image/png']]) {
+      const icon = await local('/brands/' + file);
+      assert.equal(icon.status, 200);
+      assert.equal(icon.headers.get('content-type').split(';')[0], type);
+    }
 
     const stream = await local('/events', { signal: streamController.signal });
     let rows = [];
+    let appearance;
     const events = (async () => {
       let buffered = '';
       for await (const text of stream.body.pipeThrough(new TextDecoderStream())) {
         buffered += text;
         const frames = buffered.split('\n\n');
         buffered = frames.pop();
-        for (const frame of frames) if (frame.startsWith('data: ')) rows = JSON.parse(frame.slice(6));
+        for (const frame of frames) {
+          if (frame.startsWith('data: ')) rows = JSON.parse(frame.slice(6));
+          if (frame.startsWith('event: appearance\ndata: ')) appearance = JSON.parse(frame.split('\ndata: ')[1]);
+        }
       }
     })().catch(error => { if (!streamController.signal.aborted) throw error; });
 
@@ -165,6 +174,14 @@ test('OAuth, combined chat, filtering, moderation and disconnect work through th
     assert.equal(grpcErrors.length, 0);
     assert.equal(rows[0].name, 'Maya Park');
     assert.equal(rows[0].text, '<b>Hi!</b>');
+    assert.deepEqual(appearance, { fontSize: 16, transparency: 12 });
+    assert.equal((await post('appearance', { fontSize: 49 })).status, 400);
+    assert.equal((await post('appearance', { fontSize: 24 })).status, 200);
+    await until(() => appearance?.fontSize === 24);
+    assert.equal((await post('appearance', { transparency: -1 })).status, 400);
+    assert.equal((await post('appearance', { transparency: 100 })).status, 200);
+    await until(() => appearance?.transparency === 100);
+    assert.equal(appearance.fontSize, 24);
     const msg = { chatter_user_id: '7', chatter_user_login: 'pixelriver', message_id: 'tw-1', message: { text: 'Hello!' } };
     sockets[0].chat('message', msg);
     sockets[0].chat('message', msg);
@@ -180,6 +197,7 @@ test('OAuth, combined chat, filtering, moderation and disconnect work through th
     await until(() => rows.length === 0);
     assert.equal((await post('youtube/disconnect')).status, 200);
     const persisted = JSON.parse(await readFile(join(directory, 'settings.json'), 'utf8'));
+    assert.deepEqual(persisted.appearance, { fontSize: 24, transparency: 100 });
     assert.equal(persisted.youtube.token, undefined);
     assert.equal(persisted.twitch.token.access, 'twitch-access');
     streamController.abort();

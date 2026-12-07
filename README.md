@@ -37,7 +37,9 @@ For manual setup:
 
 1. In your scene, add a **Browser** source from **Sources → +**.
 2. Paste `http://127.0.0.1:45817/overlay` into **URL**. Start with **460** Width and **600** Height.
-3. Drag the source in the scene preview to move it. Drag a corner handle to scale it. The Width and Height settings control how the chat wraps and how many rows fit.
+3. Open the source's **Properties** and adjust **Width** and **Height** to change how lines wrap and how many recent messages fit. Drag the source in the scene preview to move it. Dragging a corner handle scales the whole source.
+4. In the [DuoChat setup page](http://127.0.0.1:45817/), adjust **Chat font size** from 10 to 48 px and select **Apply font size**. Open OBS sources and the sample preview update immediately. To override the font for one OBS source, append `:root { --duochat-font-size: 24px; }` to its **Custom CSS**.
+5. Move the **Card transparency** slider to fade the card backgrounds. For these controls inside OBS, add a **Custom Browser Dock** pointing to `http://127.0.0.1:45817/?view=appearance`.
 
 Use **Open sample** in the setup page to test both styles before connecting your accounts. For an OBS test, use `http://127.0.0.1:45817/overlay?demo=1` in a test scene. The regular overlay stays transparent until chat arrives and clears messages after 45 seconds.
 
@@ -56,3 +58,5 @@ With Node.js 22.14 or later, run `npm ci` and `npm start` from the source direct
 ## License
 
 DuoChat OBS is available under the [MIT License](LICENSE).
+
+The platform marks come from the [Twitch brand kit](https://brand.twitch.com/) and the [YouTube Icon brand kit](https://brand.youtube/youtube-icon/). They remain trademarks of their respective owners.

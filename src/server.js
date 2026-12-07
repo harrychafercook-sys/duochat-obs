@@ -17,7 +17,9 @@ const assets = {
   '/setup.css': ['setup.css', 'text/css'],
   '/overlay.css': ['overlay.css', 'text/css'],
   '/setup.js': ['setup.js', 'text/javascript'],
-  '/overlay.js': ['overlay.js', 'text/javascript']
+  '/overlay.js': ['overlay.js', 'text/javascript'],
+  '/brands/twitch-glitch.svg': ['brands/twitch-glitch.svg', 'image/svg+xml'],
+  '/brands/youtube-icon.png': ['brands/youtube-icon.png', 'image/png']
 };
 const retention = 45_000;
 const limits = { messages: 24, recentIds: 500, viewers: 32 };
@@ -38,6 +40,10 @@ export async function startApp({
   }
   const config = {
     twitch: saved.twitch ?? {}, youtube: saved.youtube ?? {},
+    appearance: {
+      fontSize: validFontSize(saved.appearance?.fontSize) ? saved.appearance.fontSize : 16,
+      transparency: validTransparency(saved.appearance?.transparency) ? saved.appearance.transparency : 12
+    },
     filter: saved.filter ?? { terms: [], hideYouTubeNames: false }
   };
   let blocksName = createNameFilter(config.filter.terms);
@@ -62,7 +68,14 @@ export async function startApp({
       platform, name: platform === 'youtube' && config.filter.hideYouTubeNames ? 'YouTube viewer' : name,
       text, at, key
     }));
-    const event = `data: ${JSON.stringify(rows)}\n\n`;
+    broadcast(`data: ${JSON.stringify(rows)}\n\n`);
+  }
+
+  function appearanceEvent() {
+    return `event: appearance\ndata: ${JSON.stringify(config.appearance)}\n\n`;
+  }
+
+  function broadcast(event) {
     for (const listener of listeners) {
       if (listener.writableLength > 128_000) listener.destroy();
       else listener.write(event);
@@ -214,11 +227,12 @@ export async function startApp({
       listeners.add(res);
       res.on('close', () => listeners.delete(res));
       res.flushHeaders();
+      res.write(appearanceEvent());
       return publish();
     }
     if (req.method === 'GET' && path === '/api/status') {
       return send(res, {
-        csrf, status, filter: config.filter,
+        csrf, status, filter: config.filter, appearance: config.appearance,
         twitch: { clientId: config.twitch.clientId || '', connected: Boolean(config.twitch.token) },
         youtube: {
           configured: Boolean(config.youtube.clientId), connected: Boolean(config.youtube.token),
@@ -264,6 +278,20 @@ export async function startApp({
       return send(res, { error: 'Refresh DuoChat and try again.' }, 403);
     }
     const body = await parseBody(req);
+    if (path === '/api/appearance') {
+      const next = { ...config.appearance };
+      if (Object.hasOwn(body, 'fontSize')) {
+        if (!validFontSize(body.fontSize)) throw new ApiError('Enter a whole font size from 10 to 48 pixels.', 400);
+        next.fontSize = body.fontSize;
+      }
+      if (Object.hasOwn(body, 'transparency')) {
+        if (!validTransparency(body.transparency)) throw new ApiError('Enter a whole transparency percentage from 0 to 100.', 400);
+        next.transparency = body.transparency;
+      }
+      save('appearance', next);
+      broadcast(appearanceEvent());
+      return send(res, { ok: true });
+    }
     if (path === '/api/filter') {
       const terms = Array.isArray(body.terms)
         ? body.terms.filter(term => typeof term === 'string').map(term => term.trim()).filter(Boolean) : [];
@@ -313,6 +341,14 @@ export async function startApp({
     return send(res, { error: 'Page not found.' }, 404);
   }
   return { server, origin };
+}
+
+function validFontSize(value) {
+  return Number.isInteger(value) && value >= 10 && value <= 48;
+}
+
+function validTransparency(value) {
+  return Number.isInteger(value) && value >= 0 && value <= 100;
 }
 
 function send(res, data, status = 200) {

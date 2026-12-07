@@ -1,6 +1,10 @@
 const chat = document.getElementById('chat');
 const elements = new Map();
 const demo = new URLSearchParams(location.search).get('demo') === '1';
+const brands = {
+  twitch: { name: 'Twitch', icon: '/brands/twitch-glitch.svg', url: 'https://www.twitch.tv/' },
+  youtube: { name: 'YouTube', icon: '/brands/youtube-icon.png', url: 'https://www.youtube.com/' }
+};
 let rows = [];
 
 function render() {
@@ -11,11 +15,16 @@ function render() {
     if (!elements.has(row.key)) {
       const article = document.createElement('div');
       article.className = 'message ' + row.platform;
-      const badge = document.createElement('span');
+      const brand = brands[row.platform];
+      const badge = document.createElement('a');
       badge.className = 'badge';
-      badge.setAttribute('role', 'img');
-      badge.setAttribute('aria-label', row.platform === 'youtube' ? 'YouTube' : 'Twitch');
-      if (row.platform === 'twitch') badge.textContent = 'T';
+      badge.href = brand.url;
+      badge.target = '_blank';
+      badge.rel = 'noopener noreferrer';
+      const icon = document.createElement('img');
+      icon.src = brand.icon;
+      icon.alt = brand.name;
+      badge.append(icon);
       const content = document.createElement('div');
       content.className = 'content';
       const name = document.createElement('bdi');
@@ -36,6 +45,15 @@ function render() {
   }
 }
 
+const events = new EventSource('/events');
+events.addEventListener('appearance', event => {
+  const { fontSize, transparency } = JSON.parse(event.data);
+  document.documentElement.style.setProperty('--duochat-saved-font-size', fontSize + 'px');
+  if (Number.isInteger(transparency)) {
+    document.documentElement.style.setProperty('--duochat-card-opacity', (100 - transparency) + '%');
+  }
+});
+
 if (demo) {
   rows = [
     { key: 'demo-1', platform: 'twitch', name: 'pixelriver', text: 'Hey chat! 👋' },
@@ -44,7 +62,6 @@ if (demo) {
   ];
   render();
 } else {
-  const events = new EventSource('/events');
   events.onmessage = event => {
     rows = JSON.parse(event.data);
     render();

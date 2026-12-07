@@ -1,18 +1,20 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
-body { color: #fff; font: 16px/1.35 "Segoe UI", system-ui, sans-serif; }
-#chat { height: 100%; padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden; }
+body { color: #fff; font: var(--duochat-font-size, var(--duochat-saved-font-size, 16px))/1.35 "Segoe UI", system-ui, sans-serif; }
+#chat {
+  width: 100%; height: 100%; padding: min(.625em, 3vw, 4vh);
+  display: flex; flex-direction: column; justify-content: flex-end; gap: .375em; overflow: hidden;
+}
 .message {
-  flex: none; display: grid; grid-template-columns: 21px minmax(0, 1fr); gap: 8px; align-items: baseline;
-  background: rgba(15, 15, 23, .88); border-left: 3px solid #a587fb; border-radius: 7px;
-  padding: 8px 10px; max-height: 45vh; overflow: hidden; animation: enter .16s ease-out both;
+  flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: .375em; align-items: center;
+  background: rgb(15 15 23 / var(--duochat-card-opacity, 88%)); border-left: 3px solid #a587fb; border-radius: 7px;
+  padding: .5em min(.625em, 3vw); max-height: 100%; overflow: hidden; animation: enter .16s ease-out both;
 }
 .message.youtube { border-color: #ff3b53; }
-.badge { display: inline-grid; place-items: center; align-self: start; margin-top: 4px; width: 20px; height: 14px; }
-.twitch .badge { background: #a970ff; border-radius: 3px; color: #1e0c33; font-size: 10px; font-weight: 900; line-height: 1; }
-.youtube .badge { background: #ff233d; border-radius: 4px; }
-.youtube .badge::after { content: ""; border-left: 6px solid white; border-top: 4px solid transparent; border-bottom: 4px solid transparent; margin-left: 1px; }
-.content { overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.badge { display: grid; place-items: center; }
+.badge img { display: block; width: 44px; height: auto; }
+.twitch .badge img { width: 19px; }
+.content { min-width: 0; overflow-wrap: anywhere; unicode-bidi: plaintext; }
 .name { color: #d9c7ff; font-weight: 750; margin-right: .45em; }
 .youtube .name { color: #ffbac4; }
 @keyframes enter { from { opacity: 0; transform: translateY(4px); } }
